@@ -22,6 +22,7 @@
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('sheet.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('sheet.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
   const known = INSTRUMENTS.some((i) => i.id === store.get('inst'));
   const S = { inst: known ? store.get('inst') : 'trumpet', mine: store.get('mine', []), screen: known ? 'search' : 'inst', panel: null, song: 'birthday', part: 'vocals', q: '', bpm: 90, sel: -1, msg: '', hum: { phase: 'idle', frames: [], clef: null, tune: null, name: '' } };
+  const framed = self !== top; // printing doesn't work inside another page
   let layout = '', drawn = null, rec = null;
   const inst = () => INSTRUMENTS.find((i) => i.id === S.inst);
   const all = () => [...S.mine, ...SM.SONGS];
@@ -67,7 +68,7 @@
   function sheet() {
     const x = song(), part = partNow(x), c = current(), about = partsOf(x).find((p) => p[0] === part)[3];
     const modes = seg('Part to play', partsOf(x).map(([id, name, ok]) => ['part:' + id, name, id === part, !ok]));
-    const sub = `${layout === 'phone' ? '' : esc(x.by) + ' · '}${inst().name} · ${keyLine(c)}`, print = btn('print', icon('print', 20), 'round', 'aria-label="Print"');
+    const sub = `${layout === 'phone' ? '' : esc(x.by) + ' · '}${inst().name} · ${keyLine(c)}`, print = framed ? '' : btn('print', icon('print', 20), 'round', 'aria-label="Print"');
     if (layout === 'phone') return `<header class="bar">${btn('go:search', icon('back', 26), 'round bare', 'aria-label="Back to songs"')}<div><h1>${esc(x.title)}</h1><p>${sub}</p></div>${print}</header><div class="modes">${modes}<p>${about}</p></div><div class="paper" id="paper"></div><footer class="player">${noteLine()}<div>${playBtn()}${tempo()}</div></footer>`;
     return `<header class="bar"><div><h1>${esc(x.title)}</h1><p>${sub}</p></div><div class="tools">${print}${tempo()}${playBtn()}</div></header><div class="modes">${modes}<p>${about}</p></div><div class="paper" id="paper"></div>${noteLine()}`;
   }
@@ -164,7 +165,7 @@
         if (t > 30) finish();
       }, 25);
     } catch (e) {
-      fail(e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in your browser’s site settings, then try again.' : e.name === 'NotFoundError' ? 'No microphone was found.' : 'The microphone didn’t start. Close other apps that use it, then try again.');
+      fail(e.name === 'NotAllowedError' ? 'The microphone isn’t allowed yet. If you just said yes, tap again. Otherwise allow it in your browser’s settings, or try a computer.' : e.name === 'NotFoundError' ? 'No microphone was found.' : 'The microphone didn’t start. Close other apps that use it, then try again.');
     }
   }
   function quit() { if (!rec) return; clearInterval(rec.timer); rec.src?.disconnect(); rec.stream?.getTracks().forEach((t) => t.stop()); rec = null; if (S.hum.phase === 'rec') S.hum.phase = S.hum.tune ? 'done' : 'idle'; }
