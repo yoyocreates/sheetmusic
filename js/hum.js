@@ -24,7 +24,7 @@
   }
 
   // frames: [{ t: seconds, p, r }] -> sung notes [{ p, a: start, b: end }]
-  function segment(frames) {
+  function segment(frames, shortest = 0.08) {
     const loud = [...frames.map((f) => f.r)].sort((a, b) => a - b)[Math.floor(frames.length * 0.9)] || 0, gate = Math.max(0.006, loud * 0.14);
     const fs = frames.map((f, i) => {
       if (f.p == null || f.r < gate) return { ...f, p: null };
@@ -47,7 +47,7 @@
       cur.push(f);
     }
     close();
-    return out.map((g) => { const c = g.slice(Math.floor(g.length * 0.2), Math.ceil(g.length * 0.9)); return { p: median((c.length ? c : g).map((f) => f.p)), a: g[0].t, b: g[g.length - 1].t }; }).filter((n) => n.b - n.a >= 0.08);
+    return out.map((g) => { const c = g.slice(Math.floor(g.length * 0.2), Math.ceil(g.length * 0.9)); return { p: median((c.length ? c : g).map((f) => f.p)), a: g[0].t, b: g[g.length - 1].t }; }).filter((n) => n.b - n.a >= shortest);
   }
 
   const PROFILE = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88]; // how strongly each step belongs to a major key
@@ -61,29 +61,31 @@
     return SM.keyOf(best);
   }
 
-  function findTempo(raw) {
+  // grid: the shortest note allowed, in beats. near: the speed of the part before, if there is one.
+  function findTempo(raw, grid, near) {
     const gaps = raw.slice(1).map((n, i) => n.a - raw[i].a);
-    if (!gaps.length) return 90;
-    let best = 90, low = Infinity;
-    for (let bpm = 60; bpm <= 160; bpm++) {
-      const err = gaps.reduce((a, g) => { const b = g * bpm / 60, q = Math.max(0.5, Math.round(b * 2) / 2); return a + Math.min(0.5, Math.abs(b - q)); }, 0) / gaps.length + 0.05 * Math.abs(Math.log2(bpm / 100));
+    if (!gaps.length) return near || 90;
+    const from = near ? Math.round(near * 0.75) : 60, to = near ? Math.round(near * 1.33) : 160;
+    let best = near || 90, low = Infinity;
+    for (let bpm = from; bpm <= to; bpm++) {
+      const err = gaps.reduce((a, g) => { const b = g * bpm / 60, q = Math.max(grid, Math.round(b / grid) * grid); return a + Math.min(0.5, Math.abs(b - q) * 0.5 / grid); }, 0) / gaps.length + 0.05 * Math.abs(Math.log2(bpm / (near || 100)));
       if (err < low) { low = err; best = bpm; }
     }
     return best;
   }
 
   // Whole job: frames -> { lead, ks, bpm }
-  function transcribe(frames) {
-    const raw = segment(frames);
+  function transcribe(frames, { fast = false, near = 0 } = {}) {
+    const grid = fast ? 0.25 : 0.5, raw = segment(frames, fast ? 0.045 : 0.08);
     if (!raw.length) return { lead: [], ks: 0, bpm: 90 };
     // People rarely hum exactly in tune with a piano, so measure how far off they are overall and correct for it.
     let x = 0, y = 0;
     raw.forEach((n) => { const a = 2 * Math.PI * n.p, w = n.b - n.a; x += w * Math.cos(a); y += w * Math.sin(a); });
-    const drift = Math.atan2(y, x) / (2 * Math.PI), bpm = findTempo(raw), lead = [];
+    const drift = Math.atan2(y, x) / (2 * Math.PI), bpm = findTempo(raw, grid, near), lead = [];
     let t = 0;
-    const half = (sec) => Math.max(0.5, Math.round(sec * bpm / 60 * 2) / 2);
+    const snap = (sec) => Math.max(grid, Math.round(sec * bpm / 60 / grid) * grid);
     raw.forEach((n, i) => {
-      const next = raw[i + 1], step = next ? half(next.a - n.a) : half(n.b - n.a + 0.08), held = half(n.b - n.a + 0.08);
+      const next = raw[i + 1], step = next ? snap(next.a - n.a) : snap(n.b - n.a + 0.08), held = snap(n.b - n.a + 0.08);
       lead.push({ m: Math.round(n.p - drift), t, d: step - held >= 1 ? held : step });
       t += step;
     });

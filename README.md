@@ -5,6 +5,10 @@ Pick an instrument, find a tune, and play it from simple sheet music. Or hum a t
 - **Instruments:** trumpet, flute, trombone, cello, violin, clarinet. Clef, key and octave change to suit each one.
 - **Parts:** vocals, music, both, or melody only.
 - **Humming:** the microphone recording is analysed in the browser and never leaves the device. Notes can be fixed by hand.
+- **Fast tune:** choose this before humming to pick up sixteenth notes.
+- **Longer tunes:** hum one part at a time and join them together. A new part can be moved up or down to match.
+- **Writing by hand:** choose a note length and tap the staff. Undo works for everything, and the tune is kept if the page closes.
+- **Library:** 71 public-domain songs: kids, folk and party, Christmas, classical, hymns and anthems.
 - **Your own scores:** opens MusicXML files (`.musicxml`, `.xml`, `.mxl`). PDF and MIDI aren't supported.
 
 ## Run it
@@ -23,7 +27,8 @@ Phones get one step per screen, computers get everything on one page, and tablet
 
 ## Known limits
 
-- Humming is written in 4/4, in eighth notes or longer, for one voice at a time.
+- Humming is one voice at a time and up to 30 seconds a part. It starts in 4/4; the time can be changed afterwards. There are no triplets.
+- Library tunes were written from memory, not checked against a printed edition. The longer classical pieces are just the well-known opening.
 - Opened scores show the top line of the first two parts. Triplets are rounded, and changes of key or time part-way through are ignored.
 
 ## Credits

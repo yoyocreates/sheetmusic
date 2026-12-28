@@ -45,7 +45,7 @@
   function engrave(o) {
     const s = o.sp, G = SM.GLYPHS, base = o.clef === 'G' ? 30 : 18, barLen = o.time[0] * 4 / o.time[1];
     const group = o.time[1] === 8 && o.time[0] % 3 === 0 ? 1.5 : 1;
-    const end = Math.max(barLen, ...o.staves.flat().map((n) => n.t + n.d));
+    const end = Math.max(barLen, o.end || 0, ...o.staves.flat().map((n) => n.t + n.d));
     const count = Math.max(1, Math.ceil((end - (o.pickup || 0)) / barLen - EPS)) + (o.pickup ? 1 : 0);
     const staves = o.staves.map((n) => toBars(n, barLen, o.pickup || 0, count));
     const hasWords = staves.map((b) => b.some((x) => x.items.some((i) => i.w)));
@@ -86,6 +86,7 @@
     const wordY = 4 + Math.max(2.6, (base - lo) / 2 + 2), staffGap = s * Math.max(hasWords[0] ? wordY + 1.2 : 0, 4 + below) + above * 0.75;
     const lineH = above + staffGap * (staves.length - 1) + s * (hasWords[staves.length - 1] ? wordY + 1.4 : 4 + below - 1);
     let out = '';
+    const spots = []; // where each note of the top staff starts, for adding notes by tapping
     const lineTops = [];
     lines.forEach((ln, li) => {
       const y0 = li * lineH + above, last = li === lines.length - 1, x0 = headW(li === 0);
@@ -122,6 +123,7 @@
               for (let l = base - 2; l >= b.p; l -= 2) lineInk += box(b.x - s * 0.4, Y(l) - s * 0.08, s * 2, s * 0.16);
               for (let l = base + 10; l <= b.p; l += 2) lineInk += box(b.x - s * 0.4, Y(l) - s * 0.08, s * 2, s * 0.16);
               add(b, d);
+              if (!si && !spots.some((q) => q.i === b.i)) spots.push({ i: b.i, line: li, x: b.x + s * 0.6 });
               tie.push(b);
               if (b.w) wordsOut += `<text x="${r2(b.x + s * 0.59)}" y="${r2(yt + s * wordY)}">${esc(b.w)}</text>`;
             });
@@ -160,7 +162,7 @@
       out += `<g class="line"><path class="staff" d="${lineInk}"/><path d="${ink}"/>${notesOut}<g class="words" font-size="${r2(Math.max(12, s * 1.35))}">${wordsOut}</g></g>`;
     });
     const H = Math.ceil(lines.length * lineH);
-    return { svg: `<svg role="group" aria-label="${esc(o.title || 'Sheet music')}" width="${o.W}" height="${H}" viewBox="0 0 ${o.W} ${H}">${out}</svg>`, height: H, lineTops, lineH, bars: count, staves };
+    return { svg: `<svg role="group" aria-label="${esc(o.title || 'Sheet music')}" width="${o.W}" height="${H}" viewBox="0 0 ${o.W} ${H}">${out}</svg>`, height: H, sp: s, base, spots, lineTops, lineH, bars: count, staves };
   }
   Object.assign(SM, { engrave, toBars, esc });
 })(globalThis);
