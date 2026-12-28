@@ -28,7 +28,9 @@ Phones get one step per screen, computers get everything on one page, and tablet
 ## Known limits
 
 - Humming is one voice at a time and up to 30 seconds a part. It starts in 4/4; the time can be changed afterwards. There are no triplets.
-- Library tunes were written from memory, not checked against a printed edition. The longer classical pieces are just the well-known opening.
+- 54 of the 71 library tunes have been checked against public scores or transcriptions (Open Hymnal, Mutopia, John Chambers' ABC archive and others); small differences between published versions remain. Backing parts are our own simple chords and were not checked.
+- No matching score was found for these 17, so they are still from memory: Alouette, Baa Baa Black Sheep, Can-Can, The Farmer in the Dell, Hot Cross Buns, Jasmine Flower, Michael Row the Boat Ashore, Morning Mood, Oh My Darling Clementine, Old MacDonald, Sakura, Skip to My Lou, The Star-Spangled Banner (only its older parent tune was found), Swan Lake, Symphony No. 40, When the Saints Go Marching In and the William Tell Overture.
+- The longer classical pieces are just the well-known opening.
 - Opened scores show the top line of the first two parts. Triplets are rounded, and changes of key or time part-way through are ignored.
 
 ## Credits
